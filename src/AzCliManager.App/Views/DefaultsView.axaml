@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AzCliManager.App.ViewModels"
+             xmlns:models="using:AzCliManager.Core.Models"
+             xmlns:conv="using:AzCliManager.App.Converters"
+             x:Class="AzCliManager.App.Views.DefaultsView"
+             x:DataType="vm:DefaultsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,16">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Defaults do Azure CLI (az configure --defaults)" Classes="page-title" />
+        <TextBlock Text="Defina Resource Group, região (location) e outros parâmetros padrão aplicados automaticamente aos comandos az" Classes="subtitle" />
+      </StackPanel>
+
+      <!-- Primary Defaults: Resource Group & Location -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Resource Group e Location Padrão" Classes="section-title" />
+
+          <!-- Group -->
+          <StackPanel Spacing="6">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                <Button Content="Carregar Resource Groups do Azure" Classes="subtle" Padding="10,4" FontSize="12"
+                        Command="{Binding LoadResourceGroupsCommand}" />
+                <Button Content="Limpar" Classes="subtle" Padding="8,4" FontSize="12"
+                        Command="{Binding ClearGroupCommand}" />
+              </StackPanel>
+              <TextBlock Text="Resource Group padrão (group)" FontWeight="Medium" VerticalAlignment="Center" />
+            </DockPanel>
+            <AutoCompleteBox Text="{Binding DefaultGroup}"
+                             ItemsSource="{Binding AvailableResourceGroups}"
+                             FilterMode="Contains"
+                             PlaceholderText="Digite o nome do Resource Group ou carregue do Azure..." />
+            <TextBlock Text="{Binding GroupsLoadedHint}" Classes="muted"
+                       IsVisible="{Binding GroupsLoadedHint, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+          </StackPanel>
+
+          <!-- Location -->
+          <StackPanel Spacing="6">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                <Button Content="Carregar Regiões do Azure" Classes="subtle" Padding="10,4" FontSize="12"
+                        Command="{Binding LoadLocationsCommand}" />
+                <Button Content="Limpar" Classes="subtle" Padding="8,4" FontSize="12"
+                        Command="{Binding ClearLocationCommand}" />
+              </StackPanel>
+              <TextBlock Text="Região padrão (location)" FontWeight="Medium" VerticalAlignment="Center" />
+            </DockPanel>
+            <AutoCompleteBox Text="{Binding DefaultLocation}"
+                             ItemsSource="{Binding AvailableLocations}"
+                             FilterMode="Contains"
+                             PlaceholderText="Ex: brazilsouth, eastus2, westeurope..." />
+            <TextBlock Text="{Binding LocationsLoadedHint}" Classes="muted"
+                       IsVisible="{Binding LocationsLoadedHint, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="Salvar group e location" Classes="primary" Command="{Binding SavePrimaryDefaultsCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Custom Defaults -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Adicionar / Editar Outro Default" Classes="section-title" />
+          <Grid ColumnDefinitions="200,*,Auto" ColumnSpacing="10">
+            <TextBox Grid.Column="0" Text="{Binding CustomKey}" PlaceholderText="Chave (ex: acr, vm, web)" />
+            <TextBox Grid.Column="1" Text="{Binding CustomValue}" PlaceholderText="Valor padrão" />
+            <Button Grid.Column="2" Content="Aplicar Default" Classes="primary" Command="{Binding AddCustomDefaultCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Active Defaults Table -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Defaults Configurados Atualmente" Classes="section-title" />
+
+          <TextBlock IsVisible="{Binding HasNoDefaults}"
+                     Classes="muted"
+                     Text="Nenhum default configurado no perfil ativo do Azure CLI." />
+
+          <ItemsControl ItemsSource="{Binding Defaults}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:CliDefaultItem">
+                <Border Classes="subtle-card" Margin="0,0,0,6" Padding="12,8">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Content="Remover"
+                            Classes="subtle"
+                            Padding="10,4"
+                            FontSize="12"
+                            Command="{Binding $parent[UserControl].((vm:DefaultsViewModel)DataContext).RemoveDefaultCommand}"
+                            CommandParameter="{Binding}" />
+                    <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                      <Border Classes="pill" Background="{DynamicResource AppAccentSoftBrush}">
+                        <TextBlock Text="{Binding Name}" Classes="mono" FontWeight="SemiBold" Foreground="{DynamicResource AppAccentBrush}" />
+                      </Border>
+                      <SelectableTextBlock Text="{Binding Value}" Classes="mono" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Source}" Classes="muted" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,217 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AzCliManager.App.ViewModels"
+             xmlns:conv="using:AzCliManager.App.Converters"
+             x:Class="AzCliManager.App.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,16">
+      <!-- Page Header + Quick Actions -->
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="Login (Navegador)" Classes="primary" Command="{Binding LoginBrowserCommand}" />
+          <Button Content="Device Code" Classes="subtle" Command="{Binding LoginDeviceCodeCommand}" />
+          <Button Content="Atualizar" Classes="subtle" Command="{Binding RefreshAllCommand}" />
+        </StackPanel>
+        <StackPanel Spacing="3">
+          <TextBlock Text="Visão Geral" Classes="page-title" />
+          <TextBlock Text="Contexto ativo do Azure CLI sincronizado diretamente com ~/.azure" Classes="subtitle" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Hero Active Context + Token Health Grid -->
+      <Grid ColumnDefinitions="1.6*,1*" ColumnSpacing="16">
+        <!-- Active Session Card -->
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="14">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                <Border Classes="pill" Background="{Binding ProfileColorHex, Converter={x:Static conv:HexToSoftBrushConverter.Instance}}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Border Width="7" Height="7" CornerRadius="4" VerticalAlignment="Center"
+                            Background="{Binding ProfileColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+                    <TextBlock Text="{Binding ProfileName}" FontSize="11.5" FontWeight="SemiBold"
+                               Foreground="{Binding ProfileColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="pill" Background="{DynamicResource AppCardSubtleBackground}">
+                  <TextBlock Text="{Binding CloudName}" FontSize="11.5" Foreground="{DynamicResource AppTextSecondary}" />
+                </Border>
+              </StackPanel>
+              <TextBlock Text="CONTEXTO ATIVO" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- Subscription Header -->
+            <StackPanel Spacing="4">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding SubscriptionTitle}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" TextWrapping="Wrap" />
+                <Border Classes="pill" IsVisible="{Binding HasSubscriptionTag}"
+                        Background="{Binding SubscriptionTagColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}">
+                  <TextBlock Text="{Binding SubscriptionTagLabel}" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                </Border>
+              </StackPanel>
+              <TextBlock Text="{Binding SubscriptionSubtitle}" Classes="subtitle" />
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsAuthenticated}" Margin="0,2,0,0">
+                <SelectableTextBlock Text="{Binding SubscriptionId}" Classes="mono muted" VerticalAlignment="Center" />
+                <Button Content="Copiar ID" Classes="subtle" Padding="8,2" FontSize="11" Command="{Binding CopySubscriptionIdCommand}" />
+              </StackPanel>
+            </StackPanel>
+
+            <Border Height="1" Background="{DynamicResource AppBorderBrush}" />
+
+            <!-- Identity & Tenant Info -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+              <StackPanel Grid.Column="0" Spacing="3">
+                <TextBlock Text="CONTA AUTENTICADA" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" />
+                <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding UserType}" Classes="muted" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="TENANT ATIVO" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" />
+                <TextBlock Text="{Binding TenantTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsAuthenticated}">
+                  <SelectableTextBlock Text="{Binding TenantId}" Classes="mono muted" VerticalAlignment="Center" />
+                  <Button Content="Copiar" Classes="subtle" Padding="6,1" FontSize="11" Command="{Binding CopyTenantIdCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+
+            <!-- Session Actions -->
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsAuthenticated}" Margin="0,4,0,0">
+              <Button Content="Trocar Subscription" Classes="subtle" Command="{Binding GoToSubscriptionsCommand}" />
+              <Button Content="Service Principals" Classes="subtle" Command="{Binding GoToAuthCommand}" />
+              <Button Content="Logout" Classes="subtle" Command="{Binding LogoutCommand}" />
+              <Button Content="Limpar Cache" Classes="subtle" Command="{Binding ClearCacheCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Token Health Card -->
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="12">
+            <DockPanel>
+              <Border DockPanel.Dock="Right" Classes="pill"
+                      Background="{Binding TokenStatusColorHex, Converter={x:Static conv:HexToSoftBrushConverter.Instance}}">
+                <TextBlock Text="{Binding TokenStatusLabel}" FontSize="11.5" FontWeight="SemiBold"
+                           Foreground="{Binding TokenStatusColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+              </Border>
+              <TextBlock Text="TOKEN DE ACESSO (ARM)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <StackPanel Spacing="8" Margin="0,4,0,0">
+              <StackPanel Spacing="2">
+                <TextBlock Text="Tempo restante" Classes="muted" />
+                <TextBlock Text="{Binding TokenRemainingLabel}" FontSize="18" FontWeight="Bold"
+                           Foreground="{Binding TokenStatusColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+              </StackPanel>
+              <StackPanel Spacing="2">
+                <TextBlock Text="Expira em" Classes="muted" />
+                <TextBlock Text="{Binding TokenExpiresLabel}" Classes="mono" />
+              </StackPanel>
+            </StackPanel>
+
+            <Border Height="1" Background="{DynamicResource AppBorderBrush}" Margin="0,4" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Verificar / Renovar" Classes="primary" Command="{Binding RefreshTokenCommand}" />
+              <Button Content="Copiar Token" Classes="subtle" IsVisible="{Binding HasToken}" Command="{Binding CopyAccessTokenCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- KPI Summary Row -->
+      <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Subscriptions" Classes="muted" />
+            <TextBlock Text="{Binding TotalSubscriptions}" FontSize="24" FontWeight="Bold" />
+            <TextBlock Classes="muted">
+              <Run Text="{Binding FavoriteCount}" />
+              <Run Text=" favoritas" />
+            </TextBlock>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Tenants" Classes="muted" />
+            <TextBlock Text="{Binding TotalTenants}" FontSize="24" FontWeight="Bold" />
+            <TextBlock Text="acessíveis na conta" Classes="muted" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Perfis Isolados" Classes="muted" />
+            <TextBlock Text="{Binding TotalProfiles}" FontSize="24" FontWeight="Bold" />
+            <Button Content="Gerenciar perfis →" Classes="subtle" BorderThickness="0" Padding="0,2" FontSize="12"
+                    Foreground="{DynamicResource AppAccentBrush}" Command="{Binding GoToProfilesCommand}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="3" Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Defaults do CLI" Classes="muted" />
+            <TextBlock Text="{Binding DefaultGroupLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding DefaultLocationLabel}" Classes="muted" TextTrimming="CharacterEllipsis" />
+            <Button Content="Editar defaults →" Classes="subtle" BorderThickness="0" Padding="0,2" FontSize="12"
+                    Foreground="{DynamicResource AppAccentBrush}" Command="{Binding GoToDefaultsCommand}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Favorite Subscriptions Quick Switch -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Ver todas →" Classes="subtle" Command="{Binding GoToSubscriptionsCommand}" />
+            <StackPanel>
+              <TextBlock Text="★ Subscriptions Favoritas — Troca Rápida" Classes="section-title" />
+              <TextBlock Text="Clique para ativar imediatamente no az cli" Classes="muted" />
+            </StackPanel>
+          </DockPanel>
+
+          <TextBlock IsVisible="{Binding !HasFavorites}"
+                     Classes="muted"
+                     Text="Nenhuma subscription favoritada ainda. Acesse a aba Subscriptions e clique na estrela (☆) para fixar suas subscriptions principais aqui e no System Tray."
+                     TextWrapping="Wrap" />
+
+          <ItemsControl ItemsSource="{Binding FavoriteSubscriptions}" IsVisible="{Binding HasFavorites}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SubscriptionItemViewModel">
+                <Border Classes="subtle-card" Margin="0,0,0,8" Padding="12,10">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Border Classes="pill" Background="{DynamicResource AppSuccessSoftBrush}" IsVisible="{Binding IsDefault}">
+                        <TextBlock Text="ATIVA" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AppSuccessBrush}" />
+                      </Border>
+                      <Button Content="Ativar"
+                              Classes="primary"
+                              Padding="12,5"
+                              IsVisible="{Binding !IsDefault}"
+                              Command="{Binding $parent[UserControl].((vm:DashboardViewModel)DataContext).SwitchFavoriteCommand}"
+                              CommandParameter="{Binding}" />
+                    </StackPanel>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="★" Foreground="#F59E0B" FontWeight="Bold" />
+                        <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" />
+                        <Border Classes="pill" IsVisible="{Binding HasTag}"
+                                Background="{Binding TagColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}">
+                          <TextBlock Text="{Binding TagLabel}" Foreground="White" FontSize="10.5" FontWeight="SemiBold" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Classes="mono muted" Text="{Binding Id}" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

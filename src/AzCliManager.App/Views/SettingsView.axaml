@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AzCliManager.App.ViewModels"
+             xmlns:conv="using:AzCliManager.App.Converters"
+             x:Class="AzCliManager.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,16">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Configurações" Classes="page-title" />
+        <TextBlock Text="Aparência, comportamento no System Tray, sincronização automática e diagnóstico do Azure CLI" Classes="subtitle" />
+      </StackPanel>
+
+      <!-- Appearance & Window Behavior -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Aparência e Janela" Classes="section-title" />
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+            <StackPanel Grid.Column="0" Spacing="5">
+              <TextBlock Text="Tema da interface" FontWeight="Medium" />
+              <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding SelectedThemeIndex}">
+                <ComboBoxItem Content="Seguir tema do sistema (Recomendado)" />
+                <ComboBoxItem Content="Claro (Light)" />
+                <ComboBoxItem Content="Escuro (Dark)" />
+              </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="5">
+              <TextBlock Text="Ao clicar em fechar (X)" FontWeight="Medium" />
+              <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding SelectedCloseBehaviorIndex}">
+                <ComboBoxItem Content="Minimizar para a bandeja do sistema (System Tray)" />
+                <ComboBoxItem Content="Encerrar aplicativo completamente" />
+              </ComboBox>
+            </StackPanel>
+          </Grid>
+
+          <CheckBox Content="Iniciar automaticamente com o Windows (abre minimizado no System Tray)"
+                    IsChecked="{Binding StartWithWindows}"
+                    IsEnabled="{Binding IsStartupSupported}" />
+        </StackPanel>
+      </Border>
+
+      <!-- External Sync & CLI Path -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Sincronização Externa e Azure CLI" Classes="section-title" />
+
+          <CheckBox Content="Detectar automaticamente mudanças feitas em terminais externos (monitorando ~/.azure)"
+                    IsChecked="{Binding EnableExternalSync}" />
+
+          <Grid ColumnDefinitions="200,*" ColumnSpacing="14">
+            <StackPanel Grid.Column="0" Spacing="5">
+              <TextBlock Text="Debounce do Watcher (ms)" FontWeight="Medium" />
+              <NumericUpDown Value="{Binding DebounceMs}" Minimum="200" Maximum="10000" Increment="100" FormatString="0" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="5">
+              <TextBlock Text="Caminho customizado do executável az (vazio = auto-detecção)" FontWeight="Medium" />
+              <TextBox Text="{Binding CustomAzCliPath}" PlaceholderText="Ex: C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="Salvar Configurações" Classes="primary" Command="{Binding SaveSettingsCommand}" />
+            <Button Content="Testar / Diagnosticar Ambiente" Classes="subtle" Command="{Binding RunDiagnosticsCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Diagnostics Card -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <DockPanel>
+            <Border DockPanel.Dock="Right" Classes="pill"
+                    Background="{Binding DiagAvailabilityColorHex, Converter={x:Static conv:HexToSoftBrushConverter.Instance}}">
+              <TextBlock Text="{Binding DiagAvailability}" FontSize="11.5" FontWeight="SemiBold"
+                         Foreground="{Binding DiagAvailabilityColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+            </Border>
+            <TextBlock Text="Diagnóstico do Ambiente" Classes="section-title" VerticalAlignment="Center" />
+          </DockPanel>
+
+          <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="12" Margin="0,4,0,0">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Versão do Azure CLI:" Classes="muted" />
+            <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DiagCliVersion}" Classes="mono" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Caminho detectado:" Classes="muted" />
+            <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DiagCliPath}" Classes="mono" TextWrapping="Wrap" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Modo de execução:" Classes="muted" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DiagExecutionMode}" TextWrapping="Wrap" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Diretório ~/.azure:" Classes="muted" />
+            <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DiagAzureDir}" Classes="mono" TextWrapping="Wrap" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="FileSystemWatcher:" Classes="muted" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DiagWatcherStatus}" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Dados do aplicativo:" Classes="muted" />
+            <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DiagDataDir}" Classes="mono" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

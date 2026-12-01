@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AzCliManager.App.Views.Dialogs.EntityMetadataDialog"
+        Width="490"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppWindowBackground}"
+        Title="Personalizar Apelido e Tag">
+  <Border Padding="22">
+    <StackPanel Spacing="14">
+      <StackPanel Spacing="2">
+        <TextBlock x:Name="EntityTitleText" Classes="section-title" FontSize="17" TextWrapping="Wrap" />
+        <TextBlock x:Name="EntityIdText" Classes="mono muted" />
+      </StackPanel>
+
+      <CheckBox x:Name="FavoriteCheck" Content="Marcar como favorito (exibe com destaque e no System Tray)" />
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Apelido amigável (opcional)" FontWeight="Medium" FontSize="13" />
+        <TextBox x:Name="AliasBox" PlaceholderText="Ex: Produção E-commerce, Dev Principal..." />
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="Presets rápidos de ambiente" FontWeight="Medium" FontSize="13" />
+        <WrapPanel x:Name="PresetsPanel" Orientation="Horizontal" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,140" ColumnSpacing="12">
+        <StackPanel Grid.Column="0" Spacing="5">
+          <TextBlock Text="Tag / Ambiente" FontWeight="Medium" FontSize="13" />
+          <TextBox x:Name="TagLabelBox" PlaceholderText="Ex: Produção, Homologação, Dev" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="5">
+          <TextBlock Text="Cor (Hex)" FontWeight="Medium" FontSize="13" />
+          <TextBox x:Name="TagColorBox" PlaceholderText="#DC2626" />
+        </StackPanel>
+      </Grid>
+
+      <CheckBox x:Name="WarningHighlightCheck"
+                Content="Exibir faixa de alerta no topo quando ativo (recomendado para Produção)" />
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,8,0,0">
+        <Button Content="Limpar tudo" Classes="subtle" Click="OnClearClick" />
+        <Button Content="Cancelar" Classes="subtle" Click="OnCancelClick" />
+        <Button Content="Salvar" Classes="primary" Click="OnSaveClick" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

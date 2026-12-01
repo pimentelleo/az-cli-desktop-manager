@@ -1,0 +1,168 @@
+name: Release Windows Executable
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versao da release em SemVer (ex: 1.0.0 ou 1.1.0-beta.1)'
+        required: true
+        type: string
+      prerelease:
+        description: 'Marcar como pre-release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Test & Publish GitHub Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Resolve and validate version
+        id: meta
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          if ($env:EVENT_NAME -eq "workflow_dispatch") {
+            $rawVersion = $env:INPUT_VERSION.Trim().TrimStart('v', 'V')
+          } else {
+            $rawVersion = $env:REF_NAME.Trim().TrimStart('v', 'V')
+          }
+
+          if ($rawVersion -notmatch '^(\d+\.\d+\.\d+)(-[0-9A-Za-z.-]+)?$') {
+            throw "Versao invalida: '$rawVersion'. Use formato SemVer como 1.0.0 ou 1.0.0-beta.1."
+          }
+
+          $numericVersion = "$($Matches[1]).0"
+          $tag = "v$rawVersion"
+          $isPrerelease = ($env:INPUT_PRERELEASE -eq "true") -or ($rawVersion.Contains('-'))
+
+          "version=$rawVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "numeric_version=$numericVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "prerelease=$($isPrerelease.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          Write-Host "Release resolvida -> Tag: $tag | Version: $rawVersion | AssemblyVersion: $numericVersion | Prerelease: $isPrerelease"
+
+      - name: Restore, Build & Test (Release Gate)
+        run: |
+          dotnet restore AzCliDesktopManager.sln
+          dotnet build AzCliDesktopManager.sln -c Release --no-restore
+          dotnet test AzCliDesktopManager.sln -c Release --no-build
+
+      - name: Publish single-file executables (win-x64)
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.version }}
+          NUMERIC_VERSION: ${{ steps.meta.outputs.numeric_version }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+
+          # 1) Standalone (self-contained): funciona em qualquer Windows 10/11 sem exigir .NET 10 instalado
+          dotnet publish src\AzCliManager.App\AzCliManager.App.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=None -p:DebugSymbols=false `
+            -p:Version=$env:APP_VERSION `
+            -p:AssemblyVersion=$env:NUMERIC_VERSION `
+            -p:FileVersion=$env:NUMERIC_VERSION `
+            -o publish\standalone
+
+          $standaloneName = "AzCliDesktopManager-$($env:RELEASE_TAG)-win-x64-standalone.exe"
+          Copy-Item "publish\standalone\AzCliDesktopManager.exe" "dist\$standaloneName" -Force
+
+          # 2) Compacto (framework-dependent): exige .NET 10 Desktop Runtime ja instalado
+          dotnet publish src\AzCliManager.App\AzCliManager.App.csproj `
+            -c Release -r win-x64 --self-contained false `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=None -p:DebugSymbols=false `
+            -p:Version=$env:APP_VERSION `
+            -p:AssemblyVersion=$env:NUMERIC_VERSION `
+            -p:FileVersion=$env:NUMERIC_VERSION `
+            -o publish\framework-dependent
+
+          $compactName = "AzCliDesktopManager-$($env:RELEASE_TAG)-win-x64.exe"
+          Copy-Item "publish\framework-dependent\AzCliDesktopManager.exe" "dist\$compactName" -Force
+
+          # Gera checksums SHA-256
+          $checksumLines = Get-ChildItem "dist\*.exe" | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          }
+          $checksumLines | Set-Content -Path "dist\SHA256SUMS.txt" -Encoding UTF8
+
+          Get-ChildItem dist | Select-Object Name, @{Name='SizeMB';Expression={[math]::Round($_.Length/1MB, 2)}}
+
+      - name: Create or update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          $assets = Get-ChildItem dist | ForEach-Object { $_.FullName }
+
+          $notesTemplate = @'
+          ## Az CLI Desktop Manager {{TAG}}
+
+          ### Arquivos disponíveis (Windows x64)
+          - **`AzCliDesktopManager-{{TAG}}-win-x64-standalone.exe`**: executável único **autocontido** (não exige .NET 10 instalado).
+          - **`AzCliDesktopManager-{{TAG}}-win-x64.exe`**: executável único **compacto** (requer .NET 10 Runtime instalado).
+          - **`SHA256SUMS.txt`**: hashes SHA-256 para verificação de integridade.
+
+          > Dica: salve o `.exe` em uma pasta fixa (ex.: `%LOCALAPPDATA%\AzCliDesktopManager\`) e crie um atalho na Área de Trabalho.
+          '@
+
+          $notes = $notesTemplate.Replace('{{TAG}}', $env:RELEASE_TAG)
+
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          Set-Content -Path $notesFile -Value $notes -Encoding UTF8
+
+          $releaseExists = $false
+          gh release view $env:RELEASE_TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            $releaseExists = $true
+          }
+
+          if ($releaseExists) {
+            gh release upload $env:RELEASE_TAG @assets --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao atualizar assets da release $env:RELEASE_TAG." }
+          } else {
+            $createArgs = @(
+              "release", "create", $env:RELEASE_TAG,
+              "--title", "Az CLI Desktop Manager $env:RELEASE_TAG",
+              "--notes-file", $notesFile,
+              "--generate-notes",
+              "--target", $env:TARGET_SHA
+            )
+            if ($env:IS_PRERELEASE -eq "true") {
+              $createArgs += "--prerelease"
+            }
+            $createArgs += $assets
+
+            gh @createArgs
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao criar GitHub Release $env:RELEASE_TAG." }
+          }

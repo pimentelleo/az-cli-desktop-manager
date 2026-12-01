@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AzCliManager.App.Views.Dialogs.ServicePrincipalDialog"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppWindowBackground}"
+        Title="Service Principal">
+  <Border Padding="22">
+    <StackPanel Spacing="14">
+      <StackPanel Spacing="3">
+        <TextBlock x:Name="HeaderText" Classes="section-title" FontSize="17" Text="Novo Service Principal" />
+        <TextBlock Classes="muted" Text="Client secrets são protegidos localmente com Windows DPAPI (nunca salvos em texto puro)." TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Nome amigável *" FontWeight="Medium" FontSize="13" />
+        <TextBox x:Name="NameBox" PlaceholderText="Ex: Automação Terraform Prod" />
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="App ID / Client ID *" FontWeight="Medium" FontSize="13" />
+        <TextBox x:Name="AppIdBox" PlaceholderText="00000000-0000-0000-0000-000000000000" />
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Tenant ID *" FontWeight="Medium" FontSize="13" />
+        <TextBox x:Name="TenantIdBox" PlaceholderText="00000000-0000-0000-0000-000000000000" />
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Tipo de credencial" FontWeight="Medium" FontSize="13" />
+        <ComboBox x:Name="AuthTypeCombo" HorizontalAlignment="Stretch" SelectionChanged="OnAuthTypeChanged">
+          <ComboBoxItem Content="Client Secret (criptografado via Windows DPAPI)" />
+          <ComboBoxItem Content="Certificado local (.pem / .pfx)" />
+        </ComboBox>
+      </StackPanel>
+
+      <StackPanel x:Name="SecretPanel" Spacing="5">
+        <TextBlock x:Name="SecretLabel" Text="Client Secret *" FontWeight="Medium" FontSize="13" />
+        <TextBox x:Name="SecretBox" PasswordChar="•" PlaceholderText="Cole o Client Secret aqui" />
+      </StackPanel>
+
+      <StackPanel x:Name="CertPanel" Spacing="5" IsVisible="False">
+        <TextBlock Text="Caminho do certificado (.pem / .pfx) *" FontWeight="Medium" FontSize="13" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox x:Name="CertPathBox" Grid.Column="0" PlaceholderText="C:\caminho\certificado.pem" />
+          <Button Grid.Column="1" Content="Procurar..." Classes="subtle" Click="OnBrowseCertClick" />
+        </Grid>
+      </StackPanel>
+
+      <CheckBox x:Name="AllowNoSubsCheck" Content="Permitir login sem subscriptions (--allow-no-subscriptions)" />
+
+      <TextBlock x:Name="ErrorText" Foreground="{DynamicResource AppDangerBrush}" IsVisible="False" TextWrapping="Wrap" />
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,6,0,0">
+        <Button Content="Cancelar" Classes="subtle" Click="OnCancelClick" />
+        <Button x:Name="SaveButton" Content="Salvar Service Principal" Classes="primary" Click="OnSaveClick" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

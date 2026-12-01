@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AzCliManager.App.Views.Dialogs.ProfileDialog"
+        Width="470"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppWindowBackground}"
+        Title="Perfil do Azure CLI">
+  <Border Padding="22">
+    <StackPanel Spacing="14">
+      <TextBlock x:Name="HeaderText" Classes="section-title" FontSize="17" Text="Novo Perfil Isolado" />
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Nome do perfil *" FontWeight="Medium" FontSize="13" />
+        <TextBox x:Name="NameBox" PlaceholderText="Ex: Corporativo, Cliente X, Pessoal..." />
+      </StackPanel>
+
+      <StackPanel Spacing="5">
+        <TextBlock Text="Descrição (opcional)" FontWeight="Medium" FontSize="13" />
+        <TextBox x:Name="DescriptionBox" PlaceholderText="Ex: Conta de consultoria ou ambiente isolado" />
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="Cor de identificação" FontWeight="Medium" FontSize="13" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <WrapPanel x:Name="ColorSwatchesPanel" Orientation="Horizontal" />
+          <TextBox x:Name="ColorHexBox" Width="100" Text="#0078D4" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel x:Name="CreateOptionsPanel" Spacing="8">
+        <CheckBox x:Name="CloneLiveCheck"
+                  Content="Clonar a sessão atual de ~/.azure para este perfil" />
+        <CheckBox x:Name="ActivateNowCheck"
+                  IsChecked="True"
+                  Content="Ativar este perfil imediatamente após criar (troca em ~/.azure)" />
+      </StackPanel>
+
+      <TextBlock x:Name="ErrorText" Foreground="{DynamicResource AppDangerBrush}" IsVisible="False" TextWrapping="Wrap" />
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,6,0,0">
+        <Button Content="Cancelar" Classes="subtle" Click="OnCancelClick" />
+        <Button x:Name="SaveButton" Content="Criar Perfil" Classes="primary" Click="OnSaveClick" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

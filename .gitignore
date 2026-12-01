@@ -1,0 +1,21 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+out/
+publish/
+dist/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+TestResults/
+coverage*.xml
+*.DotSettings.user
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
