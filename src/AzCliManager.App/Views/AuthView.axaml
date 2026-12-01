@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AzCliManager.App.ViewModels"
+             xmlns:conv="using:AzCliManager.App.Converters"
+             x:Class="AzCliManager.App.Views.AuthView"
+             x:DataType="vm:AuthViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18" Margin="0,0,8,16">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Autenticação &amp; Service Principals" Classes="page-title" />
+        <TextBlock Text="Login interativo, Device Code, credenciais criptografadas via Windows DPAPI, inspeção de tokens e encerramento de sessão" Classes="subtitle" />
+      </StackPanel>
+
+      <!-- Section 1: Interactive & Device Code Login -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Login Interativo &amp; Device Code" Classes="section-title" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="5">
+              <TextBlock Text="Tenant ID ou domínio (opcional — deixe vazio para tenant padrão)" Classes="muted" />
+              <TextBox Text="{Binding LoginTenantId}" PlaceholderText="Ex: contoso.onmicrosoft.com ou 00000000-0000-0000-0000-000000000000" />
+            </StackPanel>
+          </Grid>
+          <CheckBox Content="Permitir login sem subscriptions (--allow-no-subscriptions)" IsChecked="{Binding AllowNoSubscriptions}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="Entrar pelo Navegador (az login)" Classes="primary" Command="{Binding LoginBrowserCommand}" />
+            <Button Content="Entrar com Device Code" Classes="subtle" Command="{Binding LoginDeviceCodeCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Section 2: Service Principals (DPAPI) -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="+ Novo Service Principal" Classes="primary" Command="{Binding AddServicePrincipalCommand}" />
+            <StackPanel>
+              <TextBlock Text="Service Principals Salvos (Windows DPAPI)" Classes="section-title" />
+              <TextBlock Text="Segredos criptografados localmente para o usuário atual do Windows — relogin em 1 clique sem expor senhas no histórico" Classes="muted" />
+            </StackPanel>
+          </DockPanel>
+
+          <Border Classes="subtle-card" IsVisible="{Binding HasNoServicePrincipals}" Padding="20">
+            <TextBlock Text="Nenhum Service Principal salvo. Clique em &quot;+ Novo Service Principal&quot; para cadastrar com Client Secret (DPAPI) ou Certificado."
+                       Classes="muted" TextWrapping="Wrap" HorizontalAlignment="Center" />
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding ServicePrincipals}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ServicePrincipalItemViewModel">
+                <Border Classes="subtle-card" Margin="0,0,0,8" Padding="14,10">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <Button Content="Editar" Classes="subtle" Padding="9,5" FontSize="12"
+                              Command="{Binding $parent[UserControl].((vm:AuthViewModel)DataContext).EditServicePrincipalCommand}"
+                              CommandParameter="{Binding}" />
+                      <Button Content="Excluir" Classes="subtle" Padding="9,5" FontSize="12"
+                              Command="{Binding $parent[UserControl].((vm:AuthViewModel)DataContext).DeleteServicePrincipalCommand}"
+                              CommandParameter="{Binding}" />
+                      <Button Content="Conectar" Classes="primary" Padding="14,6"
+                              Command="{Binding $parent[UserControl].((vm:AuthViewModel)DataContext).ConnectServicePrincipalCommand}"
+                              CommandParameter="{Binding}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="3">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" />
+                        <Border Classes="pill" Background="{DynamicResource AppAccentSoftBrush}">
+                          <TextBlock Text="{Binding AuthTypeBadge}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppAccentBrush}" />
+                        </Border>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Classes="mono muted">
+                          <Run Text="App ID: " />
+                          <Run Text="{Binding AppId}" />
+                        </TextBlock>
+                        <TextBlock Text="•" Classes="muted" />
+                        <TextBlock Classes="mono muted">
+                          <Run Text="Tenant: " />
+                          <Run Text="{Binding TenantId}" />
+                        </TextBlock>
+                      </StackPanel>
+                      <TextBlock Text="{Binding LastUsedLabel}" Classes="muted" FontSize="11.5" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Section 3: Access Token Inspector -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Status e Inspeção do Token (az account get-access-token)" Classes="section-title" />
+            <TextBlock Text="Verifique validade, expiração e gere tokens para ARM, Microsoft Graph, Key Vault, Storage ou recurso customizado" Classes="muted" />
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="5">
+              <TextBlock Text="Recurso / Escopo" Classes="muted" />
+              <ComboBox HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding TokenResources}"
+                        SelectedItem="{Binding SelectedTokenResource}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="5">
+              <TextBlock Text="Tenant específico (opcional)" Classes="muted" />
+              <TextBox Text="{Binding TokenTenantOverride}" PlaceholderText="Usa o tenant ativo se vazio" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Spacing="5" IsVisible="{Binding IsCustomResourceSelected}">
+            <TextBlock Text="URI do recurso customizado" Classes="muted" />
+            <TextBox Text="{Binding CustomTokenResource}" PlaceholderText="Ex: https://database.windows.net/ ou api://..." />
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="Obter / Renovar Token" Classes="primary" Command="{Binding FetchTokenCommand}" />
+            <Button Content="Mostrar / Ocultar Token" Classes="subtle" IsVisible="{Binding HasToken}" Command="{Binding ToggleRevealTokenCommand}" />
+            <Button Content="Copiar Token" Classes="subtle" IsVisible="{Binding HasToken}" Command="{Binding CopyTokenCommand}" />
+          </StackPanel>
+
+          <Border Classes="subtle-card" IsVisible="{Binding HasToken}" Padding="14">
+            <StackPanel Spacing="10">
+              <DockPanel>
+                <Border DockPanel.Dock="Right" Classes="pill"
+                        Background="{Binding TokenStatusColorHex, Converter={x:Static conv:HexToSoftBrushConverter.Instance}}">
+                  <TextBlock Text="{Binding TokenStatusLabel}" FontWeight="SemiBold" FontSize="11.5"
+                             Foreground="{Binding TokenStatusColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+                </Border>
+                <TextBlock Text="{Binding TokenResourceLabel}" FontWeight="SemiBold" />
+              </DockPanel>
+
+              <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                <StackPanel Grid.Column="0" Spacing="2">
+                  <TextBlock Text="Expira em" Classes="muted" />
+                  <TextBlock Text="{Binding TokenExpiresLabel}" Classes="mono" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="Tempo restante" Classes="muted" />
+                  <TextBlock Text="{Binding TokenRemainingLabel}" FontWeight="SemiBold" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="2">
+                  <TextBlock Text="Tenant" Classes="muted" />
+                  <SelectableTextBlock Text="{Binding TokenTenantLabel}" Classes="mono" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="3" Spacing="2">
+                  <TextBlock Text="Subscription" Classes="muted" />
+                  <SelectableTextBlock Text="{Binding TokenSubscriptionLabel}" Classes="mono" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+
+              <TextBox Text="{Binding TokenDisplayValue}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="90"
+                       FontFamily="Cascadia Code, Consolas, monospace" FontSize="11.5" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Section 4: Logout & Cache Cleanup -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Encerramento de Sessão &amp; Limpeza de Cache" Classes="section-title" />
+          <TextBlock Text="Ações destrutivas aplicam-se apenas ao perfil atualmente ativo em ~/.azure." Classes="muted" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="Logout (az logout)" Classes="danger" Command="{Binding LogoutCommand}" />
+            <Button Content="Limpar Cache de Contas (az account clear)" Classes="subtle" Command="{Binding ClearAccountsCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & Test (.NET 10 / Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore AzCliDesktopManager.sln
+
+      - name: Build solution (Release)
+        run: dotnet build AzCliDesktopManager.sln -c Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test AzCliDesktopManager.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      - name: Publish single-file executable (smoke check)
+        shell: pwsh
+        run: |
+          .\scripts\publish-exe.ps1 -OutputDir publish\ci-win-x64
+          if (-not (Test-Path "publish\ci-win-x64\AzCliDesktopManager.exe")) {
+            throw "AzCliDesktopManager.exe nao foi gerado."
+          }
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore

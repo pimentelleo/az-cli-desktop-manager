@@ -1,0 +1,151 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+          <SolidColorBrush x:Key="AppWindowBackground">#F3F5F9</SolidColorBrush>
+          <SolidColorBrush x:Key="AppSidebarBackground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AppCardBackground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AppCardSubtleBackground">#F8FAFC</SolidColorBrush>
+          <SolidColorBrush x:Key="AppBorderBrush">#E2E8F0</SolidColorBrush>
+          <SolidColorBrush x:Key="AppTextPrimary">#0F172A</SolidColorBrush>
+          <SolidColorBrush x:Key="AppTextSecondary">#475569</SolidColorBrush>
+          <SolidColorBrush x:Key="AppTextMuted">#64748B</SolidColorBrush>
+          <SolidColorBrush x:Key="AppAccentBrush">#0078D4</SolidColorBrush>
+          <SolidColorBrush x:Key="AppAccentHoverBrush">#106EBE</SolidColorBrush>
+          <SolidColorBrush x:Key="AppAccentSoftBrush">#E6F3FF</SolidColorBrush>
+          <SolidColorBrush x:Key="AppSuccessBrush">#059669</SolidColorBrush>
+          <SolidColorBrush x:Key="AppSuccessSoftBrush">#ECFDF5</SolidColorBrush>
+          <SolidColorBrush x:Key="AppWarningBrush">#D97706</SolidColorBrush>
+          <SolidColorBrush x:Key="AppWarningSoftBrush">#FFFBEB</SolidColorBrush>
+          <SolidColorBrush x:Key="AppDangerBrush">#DC2626</SolidColorBrush>
+          <SolidColorBrush x:Key="AppDangerSoftBrush">#FEF2F2</SolidColorBrush>
+          <SolidColorBrush x:Key="AppNavHoverBrush">#F1F5F9</SolidColorBrush>
+          <SolidColorBrush x:Key="AppNavActiveBrush">#E6F3FF</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppWindowBackground">#0F141C</SolidColorBrush>
+          <SolidColorBrush x:Key="AppSidebarBackground">#141B26</SolidColorBrush>
+          <SolidColorBrush x:Key="AppCardBackground">#1A2230</SolidColorBrush>
+          <SolidColorBrush x:Key="AppCardSubtleBackground">#131A24</SolidColorBrush>
+          <SolidColorBrush x:Key="AppBorderBrush">#2A3548</SolidColorBrush>
+          <SolidColorBrush x:Key="AppTextPrimary">#F1F5F9</SolidColorBrush>
+          <SolidColorBrush x:Key="AppTextSecondary">#CBD5E1</SolidColorBrush>
+          <SolidColorBrush x:Key="AppTextMuted">#94A3B8</SolidColorBrush>
+          <SolidColorBrush x:Key="AppAccentBrush">#2899F5</SolidColorBrush>
+          <SolidColorBrush x:Key="AppAccentHoverBrush">#47AAFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AppAccentSoftBrush">#172B44</SolidColorBrush>
+          <SolidColorBrush x:Key="AppSuccessBrush">#10B981</SolidColorBrush>
+          <SolidColorBrush x:Key="AppSuccessSoftBrush">#0F2D24</SolidColorBrush>
+          <SolidColorBrush x:Key="AppWarningBrush">#F59E0B</SolidColorBrush>
+          <SolidColorBrush x:Key="AppWarningSoftBrush">#33260F</SolidColorBrush>
+          <SolidColorBrush x:Key="AppDangerBrush">#EF4444</SolidColorBrush>
+          <SolidColorBrush x:Key="AppDangerSoftBrush">#38181A</SolidColorBrush>
+          <SolidColorBrush x:Key="AppNavHoverBrush">#1F2A3B</SolidColorBrush>
+          <SolidColorBrush x:Key="AppNavActiveBrush">#183252</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource AppCardBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+
+  <Style Selector="Border.subtle-card">
+    <Setter Property="Background" Value="{DynamicResource AppCardSubtleBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+
+  <Style Selector="TextBlock.page-title">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource AppTextPrimary}" />
+  </Style>
+
+  <Style Selector="TextBlock.section-title">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource AppTextPrimary}" />
+  </Style>
+
+  <Style Selector="TextBlock.subtitle">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource AppTextSecondary}" />
+  </Style>
+
+  <Style Selector="TextBlock.muted">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource AppTextMuted}" />
+  </Style>
+
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="Cascadia Code, Consolas, Courier New, monospace" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style Selector="SelectableTextBlock.mono">
+    <Setter Property="FontFamily" Value="Cascadia Code, Consolas, Courier New, monospace" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="14,7" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{DynamicResource AppDangerBrush}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="14,7" />
+  </Style>
+
+  <Style Selector="Button.subtle">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="10,6" />
+  </Style>
+
+  <Style Selector="Button.nav-btn">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Foreground" Value="{DynamicResource AppTextSecondary}" />
+  </Style>
+  <Style Selector="Button.nav-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AppNavHoverBrush}" />
+  </Style>
+  <Style Selector="Button.nav-btn.active">
+    <Setter Property="Background" Value="{DynamicResource AppNavActiveBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Border.pill">
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+</Styles>

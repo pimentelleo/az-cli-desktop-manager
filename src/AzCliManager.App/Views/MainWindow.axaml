@@ -1,0 +1,251 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AzCliManager.App.ViewModels"
+        xmlns:views="using:AzCliManager.App.Views"
+        xmlns:conv="using:AzCliManager.App.Converters"
+        x:Class="AzCliManager.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Az CLI Manager"
+        Icon="/Assets/app-icon.ico"
+        Width="1220"
+        Height="780"
+        MinWidth="960"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppWindowBackground}">
+
+  <Grid ColumnDefinitions="248,*">
+    <!-- Left Navigation Sidebar -->
+    <Border Grid.Column="0"
+            Background="{DynamicResource AppSidebarBackground}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,1,0"
+            Padding="14,16">
+      <DockPanel LastChildFill="True">
+        <!-- App Brand & Active Profile Switcher -->
+        <StackPanel DockPanel.Dock="Top" Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,0">
+            <Image Source="/Assets/app-icon.png" Width="32" Height="32" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Az CLI Manager" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimary}" />
+              <TextBlock Text="{Binding ActiveCloudName}" Classes="muted" FontSize="11" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Quick Profile Selector -->
+          <Border Classes="subtle-card" Padding="10">
+            <StackPanel Spacing="6">
+              <DockPanel>
+                <TextBlock Text="PERFIL ATIVO (~/.azure)" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right"
+                        Content="Gerenciar"
+                        Padding="6,2"
+                        FontSize="11"
+                        Classes="subtle"
+                        Command="{Binding NavigateCommand}"
+                        CommandParameter="{x:Static vm:NavSection.Profiles}" />
+              </DockPanel>
+              <DropDownButton x:Name="ProfileDropDown" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Border Width="10" Height="10" CornerRadius="5" VerticalAlignment="Center"
+                          Background="{Binding ActiveProfileColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+                  <TextBlock Text="{Binding ActiveProfileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <DropDownButton.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedLeft">
+                    <StackPanel Spacing="4" MinWidth="210">
+                      <TextBlock Text="Trocar perfil em ~/.azure" Classes="muted" Margin="4,2,4,6" />
+                      <ItemsControl ItemsSource="{Binding QuickProfiles}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ProfileItemViewModel">
+                            <Button Classes="nav-btn"
+                                    Padding="8,7"
+                                    Click="OnQuickProfileClick"
+                                    Tag="{Binding}">
+                              <DockPanel>
+                                <Border Width="9" Height="9" CornerRadius="5" Margin="0,0,8,0" VerticalAlignment="Center"
+                                        Background="{Binding ColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+                                <TextBlock DockPanel.Dock="Right" Text="●" FontSize="10" Foreground="{DynamicResource AppSuccessBrush}"
+                                           IsVisible="{Binding IsActive}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                <StackPanel>
+                                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" />
+                                  <TextBlock Text="{Binding SummaryLine}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="165" />
+                                </StackPanel>
+                              </DockPanel>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Flyout>
+                </DropDownButton.Flyout>
+              </DropDownButton>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Bottom Sidebar Controls -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+          <Border Height="1" Background="{DynamicResource AppBorderBrush}" Margin="0,2" />
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0">
+            <Border Width="8" Height="8" CornerRadius="4" Background="{DynamicResource AppSuccessBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding SyncStatusText}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <Button Grid.Column="0"
+                    Content="{Binding ThemeButtonLabel}"
+                    Classes="subtle"
+                    HorizontalAlignment="Stretch"
+                    FontSize="12"
+                    Command="{Binding CycleThemeCommand}" />
+            <Button Grid.Column="1"
+                    Content="↻"
+                    ToolTip.Tip="Atualizar contexto agora"
+                    Classes="subtle"
+                    Padding="10,6"
+                    Command="{Binding RefreshNowCommand}" />
+          </Grid>
+        </StackPanel>
+
+        <!-- Main Nav Links -->
+        <ScrollViewer Margin="0,12,0,0">
+          <StackPanel Spacing="3">
+            <Button Classes="nav-btn" Classes.active="{Binding IsDashboardSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Dashboard}">
+              <TextBlock Text="◉  Visão Geral" />
+            </Button>
+
+            <Button Classes="nav-btn" Classes.active="{Binding IsSubscriptionsSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Subscriptions}">
+              <DockPanel>
+                <Border DockPanel.Dock="Right" Classes="pill" Background="{DynamicResource AppCardSubtleBackground}">
+                  <TextBlock Text="{Binding SubscriptionsCount}" FontSize="11" Foreground="{DynamicResource AppTextMuted}" />
+                </Border>
+                <TextBlock Text="☰  Subscriptions" VerticalAlignment="Center" />
+              </DockPanel>
+            </Button>
+
+            <Button Classes="nav-btn" Classes.active="{Binding IsTenantsSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Tenants}">
+              <DockPanel>
+                <Border DockPanel.Dock="Right" Classes="pill" Background="{DynamicResource AppCardSubtleBackground}">
+                  <TextBlock Text="{Binding TenantsCount}" FontSize="11" Foreground="{DynamicResource AppTextMuted}" />
+                </Border>
+                <TextBlock Text="❖  Tenants" VerticalAlignment="Center" />
+              </DockPanel>
+            </Button>
+
+            <Button Classes="nav-btn" Classes.active="{Binding IsAuthSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Auth}">
+              <TextBlock Text="⚿  Autenticação &amp; SPs" />
+            </Button>
+
+            <Button Classes="nav-btn" Classes.active="{Binding IsProfilesSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Profiles}">
+              <TextBlock Text="◈  Perfis Isolados" />
+            </Button>
+
+            <Border Height="1" Background="{DynamicResource AppBorderBrush}" Margin="8,8" />
+
+            <Button Classes="nav-btn" Classes.active="{Binding IsDefaultsSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Defaults}">
+              <TextBlock Text="⚙  Defaults do CLI" />
+            </Button>
+
+            <Button Classes="nav-btn" Classes.active="{Binding IsCloudsSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Clouds}">
+              <TextBlock Text="☁  Nuvens Azure" />
+            </Button>
+
+            <Button Classes="nav-btn" Classes.active="{Binding IsCommandLogSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.CommandLog}">
+              <DockPanel>
+                <Border DockPanel.Dock="Right" Classes="pill" Background="{DynamicResource AppDangerSoftBrush}"
+                        IsVisible="{Binding HasErrorLogs}">
+                  <TextBlock Text="{Binding ErrorLogsCount}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppDangerBrush}" />
+                </Border>
+                <TextBlock Text="❯_ Histórico de Comandos" VerticalAlignment="Center" />
+              </DockPanel>
+            </Button>
+
+            <Button Classes="nav-btn" Classes.active="{Binding IsSettingsSelected}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavSection.Settings}">
+              <TextBlock Text="☰  Configurações" />
+            </Button>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- Main Content Column -->
+    <DockPanel Grid.Column="1" LastChildFill="True">
+      <!-- Warning Ribbon for Production / Tagged Alert Subscription -->
+      <Border DockPanel.Dock="Top"
+              IsVisible="{Binding ShowProdWarningBanner}"
+              Background="{Binding ProdWarningColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+              Padding="16,8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="⚠" Foreground="White" FontWeight="Bold" />
+          <TextBlock Text="{Binding ProdWarningText}" Foreground="White" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </Border>
+
+      <!-- Busy Bar -->
+      <Border DockPanel.Dock="Top"
+              IsVisible="{Binding IsBusy}"
+              Background="{DynamicResource AppAccentSoftBrush}"
+              BorderBrush="{DynamicResource AppBorderBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="16,8">
+        <DockPanel>
+          <Button DockPanel.Dock="Right"
+                  Content="Cancelar"
+                  Classes="subtle"
+                  Padding="10,4"
+                  FontSize="12"
+                  IsVisible="{Binding CanCancelBusy}"
+                  Command="{Binding CancelBusyOperationCommand}" />
+          <StackPanel Spacing="4" VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="{Binding BusyMessage}" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource AppTextPrimary}" />
+            <ProgressBar IsIndeterminate="True" Height="3" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Dismissible Feedback Banner -->
+      <Border DockPanel.Dock="Top"
+              IsVisible="{Binding HasBanner}"
+              Background="{Binding BannerColorHex, Converter={x:Static conv:HexToSoftBrushConverter.Instance}}"
+              BorderBrush="{Binding BannerColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+              BorderThickness="0,0,0,1"
+              Padding="16,9">
+        <DockPanel>
+          <Button DockPanel.Dock="Right"
+                  Content="✕"
+                  Classes="subtle"
+                  BorderThickness="0"
+                  Padding="6,2"
+                  Command="{Binding DismissBannerCommand}" />
+          <TextBlock Text="{Binding BannerMessage}"
+                     Foreground="{DynamicResource AppTextPrimary}"
+                     FontSize="13"
+                     TextWrapping="Wrap"
+                     VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <!-- Active View Host -->
+      <Grid Margin="24,20">
+        <views:DashboardView DataContext="{Binding Dashboard}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsDashboardSelected}" />
+        <views:SubscriptionsView DataContext="{Binding Subscriptions}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsSubscriptionsSelected}" />
+        <views:TenantsView DataContext="{Binding Tenants}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsTenantsSelected}" />
+        <views:AuthView DataContext="{Binding Auth}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsAuthSelected}" />
+        <views:ProfilesView DataContext="{Binding Profiles}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsProfilesSelected}" />
+        <views:DefaultsView DataContext="{Binding Defaults}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsDefaultsSelected}" />
+        <views:CloudsView DataContext="{Binding Clouds}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsCloudsSelected}" />
+        <views:CommandLogView DataContext="{Binding CommandLog}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsCommandLogSelected}" />
+        <views:SettingsView DataContext="{Binding Settings}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsSettingsSelected}" />
+      </Grid>
+    </DockPanel>
+  </Grid>
+</Window>

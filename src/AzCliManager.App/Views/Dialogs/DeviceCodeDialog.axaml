@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AzCliManager.App.Views.Dialogs.DeviceCodeDialog"
+        Width="480"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppWindowBackground}"
+        Title="Autenticação por Device Code">
+  <Border Padding="24">
+    <StackPanel Spacing="16">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Login com Device Code" Classes="section-title" FontSize="18" />
+        <TextBlock x:Name="StatusText" Classes="subtitle" Text="Iniciando az login --use-device-code..." TextWrapping="Wrap" />
+      </StackPanel>
+
+      <ProgressBar IsIndeterminate="True" Height="4" />
+
+      <Border x:Name="ChallengeCard" Classes="card" IsVisible="False">
+        <StackPanel Spacing="12">
+          <TextBlock Text="1. Copie o código abaixo:" Classes="muted" />
+          <Border Background="{DynamicResource AppAccentSoftBrush}" CornerRadius="8" Padding="14,12">
+            <SelectableTextBlock x:Name="CodeText"
+                                 Classes="mono"
+                                 FontSize="26"
+                                 FontWeight="Bold"
+                                 HorizontalAlignment="Center"
+                                 Foreground="{DynamicResource AppAccentBrush}" />
+          </Border>
+          <TextBlock Text="2. Acesse a URL de autenticação:" Classes="muted" />
+          <SelectableTextBlock x:Name="UrlText" Classes="mono" Foreground="{DynamicResource AppTextPrimary}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+            <Button Content="Copiar código" Classes="subtle" Click="OnCopyCodeClick" />
+            <Button Content="Copiar código e abrir navegador" Classes="primary" Click="OnCopyAndOpenClick" />
+          </StackPanel>
+          <TextBlock x:Name="FeedbackText" Classes="muted" Foreground="{DynamicResource AppSuccessBrush}" IsVisible="False" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button Content="Cancelar login" Classes="danger" Click="OnCancelClick" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

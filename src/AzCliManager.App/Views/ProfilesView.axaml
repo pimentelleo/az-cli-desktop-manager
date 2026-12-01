@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AzCliManager.App.ViewModels"
+             xmlns:conv="using:AzCliManager.App.Converters"
+             x:Class="AzCliManager.App.Views.ProfilesView"
+             x:DataType="vm:ProfilesViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16" Margin="0,0,8,16">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Content="Salvar snapshot atual" Classes="subtle" Command="{Binding SyncCurrentSnapshotCommand}" />
+          <Button Content="+ Novo Perfil" Classes="primary" Command="{Binding CreateProfileCommand}" />
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <TextBlock Text="Perfis Isolados" Classes="page-title" />
+          <TextBlock Text="Mantenha múltiplas contas/tenants logados simultaneamente com troca imediata em ~/.azure" Classes="subtitle" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Info Banner about ~/.azure Swap -->
+      <Border Classes="subtle-card" Padding="14">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Como funciona a troca de perfis" FontWeight="SemiBold" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Ao alternar de perfil, o aplicativo salva a sessão atual e troca atomicamente apenas os arquivos de autenticação e configuração em ~/.azure (preservando cliextensions/, logs e telemetria, com backup e rollback automático). Assim, até terminais PowerShell/CMD/VS Code já abertos refletem a troca imediatamente." />
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+            <TextBlock Text="Diretório ativo:" Classes="muted" FontWeight="SemiBold" />
+            <SelectableTextBlock Text="{Binding AzureConfigDir}" Classes="mono muted" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Profile Cards -->
+      <ItemsControl ItemsSource="{Binding Profiles}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ProfileItemViewModel">
+            <Border Classes="card" Margin="0,0,0,10" Padding="16,14">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
+                  <Button Content="Editar" Classes="subtle" Padding="10,5" FontSize="12"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).EditProfileCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Content="Excluir" Classes="subtle" Padding="10,5" FontSize="12"
+                          IsEnabled="{Binding !IsActive}"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).DeleteProfileCommand}"
+                          CommandParameter="{Binding}" />
+                  <Border Classes="pill" Background="{DynamicResource AppSuccessSoftBrush}" IsVisible="{Binding IsActive}" Padding="10,5">
+                    <TextBlock Text="● PERFIL ATIVO" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AppSuccessBrush}" />
+                  </Border>
+                  <Button Content="Ativar Perfil" Classes="primary" Padding="14,6"
+                          IsVisible="{Binding !IsActive}"
+                          Command="{Binding $parent[UserControl].((vm:ProfilesViewModel)DataContext).ActivateProfileCommand}"
+                          CommandParameter="{Binding}" />
+                </StackPanel>
+
+                <!-- Left Color Indicator -->
+                <Border DockPanel.Dock="Left" Width="6" CornerRadius="3" Margin="0,0,14,0"
+                        Background="{Binding ColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+
+                <StackPanel Spacing="4">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" />
+                    <Border Classes="pill" Background="{DynamicResource AppCardSubtleBackground}">
+                      <TextBlock Text="{Binding CloudLabel}" FontSize="11" Foreground="{DynamicResource AppTextSecondary}" />
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Text="{Binding Description}" Classes="muted" IsVisible="{Binding HasDescription}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding SummaryLine}" Classes="subtitle" />
+                  <TextBlock Text="{Binding LastUsedLabel}" Classes="muted" FontSize="11.5" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

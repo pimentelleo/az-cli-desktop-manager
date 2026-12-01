@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AzCliManager.App.ViewModels"
+             xmlns:conv="using:AzCliManager.App.Converters"
+             x:Class="AzCliManager.App.Views.CommandLogView"
+             x:DataType="vm:CommandLogViewModel">
+  <DockPanel LastChildFill="True">
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,14">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Limpar histórico" Classes="subtle" VerticalAlignment="Center"
+                Command="{Binding ClearLogsCommand}" />
+        <StackPanel Spacing="2">
+          <TextBlock Text="Histórico de Comandos az" Classes="page-title" />
+          <TextBlock Text="{Binding SummaryText}" Classes="subtitle" />
+        </StackPanel>
+      </DockPanel>
+
+      <Border Classes="card" Padding="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+          <TextBox Grid.Column="0" Text="{Binding SearchQuery}" PlaceholderText="Filtrar por comando, stdout ou erro..." />
+          <CheckBox Grid.Column="1" Content="Apenas erros" IsChecked="{Binding OnlyErrors}" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <!-- Master-Detail Split -->
+    <Grid ColumnDefinitions="1*,1.25*" ColumnSpacing="14">
+      <!-- Command List -->
+      <Border Grid.Column="0" Classes="card" Padding="8">
+        <Grid>
+          <TextBlock IsVisible="{Binding IsEmpty}"
+                     Text="Nenhum comando registrado."
+                     Classes="muted"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+          <ListBox ItemsSource="{Binding FilteredEntries}"
+                   SelectedItem="{Binding SelectedEntry}"
+                   Background="Transparent"
+                   IsVisible="{Binding !IsEmpty}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:CommandLogItemViewModel">
+                <StackPanel Spacing="4" Margin="2,4">
+                  <DockPanel>
+                    <Border DockPanel.Dock="Right" Classes="pill"
+                            Background="{Binding StatusColorHex, Converter={x:Static conv:HexToSoftBrushConverter.Instance}}">
+                      <TextBlock Text="{Binding StatusLabel}" FontSize="10.5" FontWeight="SemiBold"
+                                 Foreground="{Binding StatusColorHex, Converter={x:Static conv:HexToBrushConverter.Instance}}" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding TimestampLabel}" Classes="mono muted" FontSize="11" />
+                      <TextBlock Text="{Binding DurationLabel}" Classes="muted" FontSize="11" />
+                    </StackPanel>
+                  </DockPanel>
+                  <TextBlock Text="{Binding SanitizedCommand}" Classes="mono" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <!-- Detail Inspector -->
+      <Border Grid.Column="1" Classes="card">
+        <DockPanel LastChildFill="True">
+          <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <Button Content="Copiar Comando" Classes="subtle" Padding="9,4" FontSize="12" Command="{Binding CopyCommandCommand}" />
+                <Button Content="Copiar Saída" Classes="subtle" Padding="9,4" FontSize="12" Command="{Binding CopyOutputCommand}" />
+              </StackPanel>
+              <TextBlock Text="Detalhes da Execução" Classes="section-title" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="Senhas (-p/--password) e tokens (accessToken) são automaticamente mascarados." Classes="muted" FontSize="11.5" />
+          </StackPanel>
+
+          <ScrollViewer>
+            <StackPanel Spacing="12" IsVisible="{Binding SelectedEntry, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="COMANDO SANITIZADO" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" />
+                <Border Classes="subtle-card" Padding="10">
+                  <SelectableTextBlock Text="{Binding SelectedEntry.SanitizedCommand}" Classes="mono" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="SAÍDA DE ERRO (STDERR)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AppDangerBrush}" />
+                <Border Classes="subtle-card" Padding="10">
+                  <SelectableTextBlock Text="{Binding SelectedEntry.Stderr}" Classes="mono" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="SAÍDA PADRÃO (STDOUT)" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AppTextMuted}" />
+                <Border Classes="subtle-card" Padding="10">
+                  <SelectableTextBlock Text="{Binding SelectedEntry.Stdout}" Classes="mono" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>
